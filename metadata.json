@@ -1,0 +1,5 @@
+{
+  "name": "Daily Habit Builder",
+  "description": "A minimalist, single-file web application to help you build 100 positive habits over 100 days. It tracks your progress locally and presents a new, unique task each day.",
+  "requestFramePermissions": []
+}

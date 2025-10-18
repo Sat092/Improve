@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Improve</title>
+    <style>
+        :root {
+            --primary-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --background-color: #f4f7f9;
+            --card-bg: #ffffff;
+            --text-color: #2c3e50;
+            --text-color-light: #7f8c8d;
+            --button-bg: #27ae60;
+            --button-hover-bg: #2ecc71;
+            --button-disabled-bg: #bdc3c7;
+            --shadow-color: rgba(44, 62, 80, 0.1);
+            --border-color: #ecf0f1;
+            --accent-color: #27ae60;
+            --input-bg: #ecf0f1;
+            --error-color: #e74c3c;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        body {
+            font-family: var(--primary-font);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px 40px;
+            box-shadow: 0 10px 30px var(--shadow-color);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            font-weight: 500;
+            color: var(--text-color-light);
+        }
+
+        /* Consistency Tracker */
+        .consistency-tracker {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin-bottom: 25px;
+            max-width: 420px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .tracker-day {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            background-color: var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .tracker-day.completed {
+            background-color: var(--accent-color);
+        }
+
+        .tracker-day.current {
+            border: 2px solid var(--accent-color);
+            background-color: #fff;
+        }
+
+
+        /* Setup Screen */
+        .setup-screen {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        #setup-screen h2 {
+            margin-bottom: 30px;
+        }
+
+        .setup-screen label {
+            display: block;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .setup-screen input[type="number"] {
+            width: 100px;
+            padding: 12px;
+            font-size: 1.5rem;
+            text-align: center;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            margin-bottom: 25px;
+            -moz-appearance: textfield;
+        }
+
+        .setup-screen input[type="number"]::-webkit-outer-spin-button,
+        .setup-screen input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* Task Card & List */
+        .task-card {
+            border-radius: 15px;
+            padding: 10px;
+            margin-bottom: 30px;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+        }
+        
+        .task-card.animate {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        .task-card h4 {
+            font-size: 1.4rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .task-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            width: 100%;
+            text-align: left;
+        }
+
+        .task-list li {
+            display: flex;
+            align-items: center;
+            font-size: 1rem;
+            padding: 12px 10px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            transition: background-color 0.2s ease;
+        }
+
+        .task-list li:hover {
+            background-color: #f8f9f9;
+        }
+
+        .task-list input[type="checkbox"] {
+            -webkit-appearance: none;
+            appearance: none;
+            margin: 0;
+            font: inherit;
+            color: currentColor;
+            width: 1.15em;
+            height: 1.15em;
+            border: 0.15em solid var(--border-color);
+            border-radius: 0.25em;
+            transform: translateY(-0.075em);
+            display: grid;
+            place-content: center;
+            margin-right: 12px;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .task-list input[type="checkbox"]::before {
+            content: "";
+            width: 0.65em;
+            height: 0.65em;
+            transform: scale(0);
+            transition: 120ms transform ease-in-out;
+            box-shadow: inset 1em 1em var(--accent-color);
+            transform-origin: bottom left;
+            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        }
+
+        .task-list input[type="checkbox"]:checked {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+        
+        .task-list input[type="checkbox"]:checked::before {
+            transform: scale(1);
+        }
+
+        .task-list label {
+            cursor: pointer;
+            transition: color 0.2s, text-decoration 0.2s;
+        }
+
+        .task-list input[type="checkbox"]:checked + label {
+            color: var(--text-color-light);
+            text-decoration: line-through;
+        }
+        
+        .congrats-message {
+            font-size: 1.4rem;
+            font-weight: 500;
+            color: var(--text-color-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+            padding: 20px;
+        }
+
+        /* Loader and Error States */
+        .loader {
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--accent-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 60px auto;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .error-message {
+            padding: 20px;
+            color: var(--error-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .error-message p {
+            margin-bottom: 20px;
+        }
+
+        .retry-button {
+            background: var(--button-bg);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .retry-button:hover {
+            background: var(--button-hover-bg);
+        }
+
+        .action-button {
+            background: var(--button-bg);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+        }
+
+        .action-button:hover:not(:disabled) {
+            background: var(--button-hover-bg);
+        }
+
+        .action-button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .action-button:disabled {
+            cursor: not-allowed;
+            background-color: var(--button-disabled-bg);
+        }
+
+        footer {
+            margin-top: 30px;
+            font-size: 0.8rem;
+            color: var(--text-color-light);
+        }
+
+        .reset-button {
+            background: none;
+            border: none;
+            color: var(--text-color-light);
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Improve</h1>
+        
+        <!-- Setup Screen -->
+        <div id="setup-screen">
+            <h2>Start a New Challenge</h2>
+            <div class="setup-form">
+                <label for="days-input">How many days will your challenge be?</label>
+                <input type="number" id="days-input" value="30" min="7" max="365">
+                <button class="action-button" id="start-challenge-btn">Start Challenge</button>
+            </div>
+        </div>
+
+        <!-- Challenge Screen -->
+        <div id="challenge-screen" class="hidden">
+            <h2 id="day-progress">Day 1 of 100</h2>
+            <div id="consistency-tracker" class="consistency-tracker"></div>
+            <div class="task-card" id="task-card-container">
+                <!-- Tasks will be injected here by JavaScript -->
+            </div>
+            <button class="action-button" id="next-day-btn">Complete & Start Next Day</button>
+        </div>
+        
+        <footer>
+            Your progress is saved in your browser.
+            <button id="reset-btn" class="reset-button hidden">Reset Challenge</button>
+        </footer>
+    </div>
+
+    <script type="module">
+        import { GoogleGenAI, Type } from 'https://sdk.vercel.ai/ai/google-genai.mjs';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // UI Elements
+            const setupScreen = document.getElementById('setup-screen');
+            const challengeScreen = document.getElementById('challenge-screen');
+            const dayProgressEl = document.getElementById('day-progress');
+            const nextDayBtn = document.getElementById('next-day-btn');
+            const taskCardContainer = document.getElementById('task-card-container');
+            const startChallengeBtn = document.getElementById('start-challenge-btn');
+            const daysInput = document.getElementById('days-input');
+            const resetBtn = document.getElementById('reset-btn');
+            const consistencyTracker = document.getElementById('consistency-tracker');
+
+            // Local Storage Keys
+            const STORAGE_KEY_DAY = 'improveApp_currentDay';
+            const STORAGE_KEY_TOTAL_DAYS = 'improveApp_totalDays';
+            const STORAGE_KEY_TASKS = 'improveApp_taskStatus';
+            
+            let currentDay = 1;
+            let totalDays = 30;
+
+            const getTaskStates = () => {
+                const states = localStorage.getItem(STORAGE_KEY_TASKS);
+                return states ? JSON.parse(states) : {};
+            };
+
+            const saveTaskState = (day, index, isChecked) => {
+                const states = getTaskStates();
+                if (!states[day]) {
+                    states[day] = [];
+                }
+                states[day][index] = isChecked;
+                localStorage.setItem(STORAGE_KEY_TASKS, JSON.stringify(states));
+            };
+            
+            // Fallback task generator in case API fails
+            const generateFallbackTasks = (day, total) => {
+                 const progress = total > 1 ? (day - 1) / (total - 1) : 0;
+                 const taskCount = Math.round(5 + 4 * progress);
+                 const fallbackTasks = [
+                    "Drink a full glass of water right after waking up.",
+                    "Do a 5-minute morning stretch.",
+                    "Write down 3 things you are grateful for.",
+                    "Read 10 pages of a book.",
+                    "Tidy up your workspace for 5 minutes.",
+                    "Go for a 15-minute walk.",
+                    "Practice 2 minutes of mindful breathing.",
+                    "Plan your top 3 priorities for tomorrow.",
+                    "Learn one new thing (e.g., a word, a fact, a keyboard shortcut)."
+                 ];
+                 // Simple shuffle and slice
+                 return fallbackTasks.sort(() => 0.5 - Math.random()).slice(0, taskCount);
+            };
+            
+            const generateTasksForDay = async (day, total) => {
+                if (!process.env.API_KEY) {
+                    console.error("API key not found. Using fallback tasks.");
+                    return generateFallbackTasks(day, total);
+                }
+                
+                const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+
+                const progress = total > 1 ? (day - 1) / (total - 1) : 0;
+                const taskCount = Math.round(5 + 4 * progress);
+                const difficulty = progress < 0.33 ? 'easy' : progress < 0.66 ? 'medium' : 'hard';
+
+                const prompt = `
+                    You are an expert life coach creating a daily habit-building challenge.
+                    The user is on Day ${day} of a ${total}-day challenge.
+                    Their overall progress is ${Math.round(progress * 100)}%, so the difficulty should be '${difficulty}'.
+                    
+                    Generate a list of exactly ${taskCount} unique, actionable, and positive tasks for today. 
+                    Ensure the tasks are diverse, covering categories like:
+                    - Physical health (e.g., quick exercise, hydration)
+                    - Mindfulness (e.g., meditation, gratitude)
+                    - Learning (e.g., reading, skill practice)
+                    - Productivity (e.g., planning, decluttering)
+                    
+                    Keep tasks concise, clear, and inspiring.
+                `;
+
+                try {
+                    const response = await ai.models.generateContent({
+                        model: "gemini-2.5-flash",
+                        contents: prompt,
+                        config: {
+                            responseMimeType: "application/json",
+                            responseSchema: {
+                                type: Type.OBJECT,
+                                properties: {
+                                    tasks: {
+                                        type: Type.ARRAY,
+                                        description: 'A list of task strings.',
+                                        items: { type: Type.STRING }
+                                    }
+                                },
+                                required: ['tasks']
+                            }
+                        }
+                    });
+
+                    const jsonResponse = JSON.parse(response.text);
+                    if (jsonResponse && jsonResponse.tasks && Array.isArray(jsonResponse.tasks)) {
+                        return jsonResponse.tasks;
+                    } else {
+                        throw new Error("Invalid response format from API.");
+                    }
+                } catch (error) {
+                    console.error("Error fetching tasks from Gemini API:", error);
+                    return generateFallbackTasks(day, total); 
+                }
+            };
+
+            const updateButtonState = () => {
+                const checkboxes = taskCardContainer.querySelectorAll('input[type="checkbox"]');
+                if (checkboxes.length === 0) {
+                    nextDayBtn.disabled = true;
+                    return;
+                }
+                const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+                nextDayBtn.disabled = !allChecked;
+            };
+
+            const renderConsistencyTracker = () => {
+                consistencyTracker.innerHTML = '';
+                for (let i = 1; i <= totalDays; i++) {
+                    const dayEl = document.createElement('div');
+                    dayEl.classList.add('tracker-day');
+                    dayEl.title = `Day ${i}`;
+
+                    if (i < currentDay) {
+                        dayEl.classList.add('completed');
+                    } else if (i === currentDay) {
+                        dayEl.classList.add('current');
+                    }
+                    
+                    consistencyTracker.appendChild(dayEl);
+                }
+            };
+            
+            const updateUI = async () => {
+                renderConsistencyTracker();
+                taskCardContainer.classList.remove('animate');
+                
+                if (currentDay > totalDays) {
+                    displayCompletion();
+                    return;
+                }
+
+                dayProgressEl.textContent = `Day ${currentDay} of ${totalDays}`;
+                taskCardContainer.innerHTML = '<div class="loader"></div>';
+                nextDayBtn.disabled = true;
+
+                try {
+                    const tasks = await generateTasksForDay(currentDay, totalDays);
+                    
+                    if (!tasks || tasks.length === 0) {
+                        throw new Error("No tasks were generated.");
+                    }
+
+                    const taskStates = getTaskStates()[currentDay] || [];
+                    const tasksHtml = tasks.map((task, index) => {
+                        const isChecked = taskStates[index] || false;
+                        return `
+                            <li>
+                                <input type="checkbox" id="task-${currentDay}-${index}" data-index="${index}" ${isChecked ? 'checked' : ''}>
+                                <label for="task-${currentDay}-${index}">${task}</label>
+                            </li>
+                        `;
+                    }).join('');
+
+                    taskCardContainer.innerHTML = `
+                        <h4>Today's Goals</h4>
+                        <ul class="task-list">${tasksHtml}</ul>
+                    `;
+                    
+                    const checkboxes = taskCardContainer.querySelectorAll('input[type="checkbox"]');
+                    checkboxes.forEach(checkbox => {
+                        checkbox.addEventListener('change', (e) => {
+                            const index = parseInt(e.target.dataset.index, 10);
+                            saveTaskState(currentDay, index, e.target.checked);
+                            updateButtonState();
+                        });
+                    });
+
+                    if (currentDay === totalDays) {
+                        nextDayBtn.textContent = 'Finish Challenge!';
+                    } else {
+                        nextDayBtn.textContent = 'Complete & Start Next Day';
+                    }
+                    
+                    updateButtonState();
+
+                } catch (error) {
+                    console.error(error);
+                    taskCardContainer.innerHTML = `
+                        <div class="error-message">
+                            <p>Could not generate tasks. Please try again.</p>
+                            <button class="retry-button">Retry</button>
+                        </div>
+                    `;
+                    taskCardContainer.querySelector('.retry-button').addEventListener('click', updateUI);
+                } finally {
+                     void taskCardContainer.offsetWidth; // Trigger reflow to restart animation
+                     taskCardContainer.classList.add('animate');
+                }
+            };
+            
+            const loadProgress = async () => {
+                const savedDay = localStorage.getItem(STORAGE_KEY_DAY);
+                const savedTotalDays = localStorage.getItem(STORAGE_KEY_TOTAL_DAYS);
+
+                if (savedDay && savedTotalDays) {
+                    currentDay = parseInt(savedDay, 10);
+                    totalDays = parseInt(savedTotalDays, 10);
+                    setupScreen.classList.add('hidden');
+                    challengeScreen.classList.remove('hidden');
+                    resetBtn.classList.remove('hidden');
+                    await updateUI();
+                } else {
+                    setupScreen.classList.remove('hidden');
+                    challengeScreen.classList.add('hidden');
+                    resetBtn.classList.add('hidden');
+                }
+            };
+
+            const saveDayProgress = () => {
+                localStorage.setItem(STORAGE_KEY_DAY, currentDay);
+                localStorage.setItem(STORAGE_KEY_TOTAL_DAYS, totalDays);
+            };
+            
+            const displayCompletion = () => {
+                dayProgressEl.textContent = `Challenge Complete!`;
+                taskCardContainer.innerHTML = `<div class="congrats-message">Congratulations! You've completed the ${totalDays}-day challenge. You've built an incredible foundation for a better you.</div>`;
+                nextDayBtn.textContent = 'Challenge Finished';
+                nextDayBtn.disabled = true;
+                renderConsistencyTracker();
+            };
+
+            const handleNextDayClick = async () => {
+                if (currentDay <= totalDays) {
+                    currentDay++;
+                    saveDayProgress();
+                    await updateUI();
+                }
+            };
+            
+            const handleStartChallenge = async () => {
+                const numDays = parseInt(daysInput.value, 10);
+                if (isNaN(numDays) || numDays < 7 || numDays > 365) {
+                    alert('Please enter a number between 7 and 365.');
+                    return;
+                }
+                totalDays = numDays;
+                currentDay = 1;
+                
+                localStorage.removeItem(STORAGE_KEY_TASKS);
+                
+                saveDayProgress();
+                await loadProgress();
+            };
+            
+            const handleReset = () => {
+                if (confirm('Are you sure you want to reset your challenge? All progress will be lost.')) {
+                    localStorage.removeItem(STORAGE_KEY_DAY);
+                    localStorage.removeItem(STORAGE_KEY_TOTAL_DAYS);
+                    localStorage.removeItem(STORAGE_KEY_TASKS);
+                    window.location.reload();
+                }
+            };
+
+            startChallengeBtn.addEventListener('click', handleStartChallenge);
+            nextDayBtn.addEventListener('click', handleNextDayClick);
+            resetBtn.addEventListener('click', handleReset);
+
+            loadProgress();
+        });
+    </script>
+</body>
+</html>
